@@ -1,0 +1,6 @@
+{% for pos_can in positions_with_candidates_random_candidate_order %}
+{{ pos_can[0].full_name }}
+{% for candidate in pos_can[1] %}
+{{ candidate.manifesto_name }}
+{% endfor %}
+{% endfor %}

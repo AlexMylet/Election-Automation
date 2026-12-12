@@ -108,6 +108,9 @@ class ElectionDataWithStrings(ElectionData):
     second_plus_space: str
     positions_with_candidates: Optional[list[tuple[Position, list[Candidate]]]]
     """includes only those positions with candidates"""
+    positions_with_candidates_random_candidate_order: Optional[
+        list[tuple[Position, list[Candidate]]]
+    ]
     positions_without_candidates: Optional[list[Position]]
     positions_without_candidates_plural_s: Optional[str]
     positions_general_exec_by_plural_s: Optional[str]

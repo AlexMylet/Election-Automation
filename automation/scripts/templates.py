@@ -136,4 +136,11 @@ def create_templates(
             ALL_ELECTIONS,
             False,
         ),
+        TemplateData(
+            RO_DIRECTORY / "other-templates" / "names-in-random-order.txt",
+            RO_DIRECTORY / "output" / ELECTION_ABBREVIATION / "names-random.txt",
+            ["positions_with_candidates_random_candidate_order"],
+            ALL_ELECTIONS,
+            False,
+        ),
     ]

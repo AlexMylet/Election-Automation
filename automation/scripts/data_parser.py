@@ -1,3 +1,4 @@
+import random
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
@@ -233,8 +234,9 @@ def parse_data(
     if candidates is None:
         positions_with_candidates = None
         positions_without_candidates = None
+        positions_with_candidates_random_order = None
     else:
-        possibly_empty = list(
+        possibly_empty: list[tuple[Position, list[Candidate]]] = list(
             map(
                 (
                     lambda p: (
@@ -254,6 +256,17 @@ def parse_data(
         positions_without_candidates = list(
             map(lambda pcs: pcs[0], positions_without_candidates)
         )
+
+        random.seed(
+            f"{term[0]}T{year%100:02d}-{election_type[0]}{f'-{by_election_number}' if by_election_number is not None else ''}"
+        )
+        positions_with_candidates_random_order: (
+            list[tuple[Position, list[Candidate]]] | None
+        ) = []
+        for position, candidates in positions_with_candidates:
+            candidates_copy = candidates.copy()
+            random.shuffle(candidates_copy)
+            positions_with_candidates_random_order.append((position, candidates_copy))
 
     return ElectionDataWithStrings(
         ro_name=parsed_election_json["roName"],
@@ -307,6 +320,7 @@ def parse_data(
         restrictions_plural_s="s" if len(in_force_restrictions) > 1 else "",
         second_plus_space="second " if role_by_election_number == 2 else "",
         positions_with_candidates=positions_with_candidates,
+        positions_with_candidates_random_candidate_order=positions_with_candidates_random_order,
         positions_without_candidates=positions_without_candidates,
         positions_without_candidates_plural_s=(
             None
