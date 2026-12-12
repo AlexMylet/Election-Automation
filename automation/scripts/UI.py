@@ -80,7 +80,7 @@ class ElectionAbbrBuilderFrame(ctk.CTkFrame):
         self.term_selection.grid(row=0, column=0, padx=20, pady=20)
 
         self.year_enter = ctk.CTkTextbox(self, width=100)
-        self.year_enter.bind(command=self.year_update)
+        self.year_enter.bind("<<Modified>>", command=self.on_year_update)
         self.year_enter.insert("0.0", str(self.year))
         self.year_enter.grid(row=0, column=1, padx=20, pady=20)
 
@@ -99,7 +99,7 @@ class ElectionAbbrBuilderFrame(ctk.CTkFrame):
         self.election_type_selection.grid(row=0, column=2, padx=20, pady=20)
 
         self.by_number_enter = ctk.CTkTextbox(self, width=50)
-        self.by_number_enter.bind(command=self.by_number_update)
+        self.by_number_enter.bind("<<Modified>>", command=self.on_by_number_update)
         if self.by_number is not None:
             self.by_number_enter.insert("0.0", str(self.by_number))
         self.by_number_enter.grid(row=0, column=3, padx=20, pady=20)
@@ -109,6 +109,11 @@ class ElectionAbbrBuilderFrame(ctk.CTkFrame):
     def term_update(self, term: str):
         self.term = term  # type: ignore
         self.build_abbr_and_display()
+
+    def on_year_update(self, _):
+        if self.year_enter.edit_modified():
+            self.year_enter.edit_modified(False)
+            self.year_update(self.year_enter.get("1.0", "end-1c"))
 
     def year_update(self, year: str):
         try:
@@ -121,13 +126,24 @@ class ElectionAbbrBuilderFrame(ctk.CTkFrame):
         match type:
             case "Executive":
                 self.type = "exec"
+                self.by_number_enter.configure(state="disabled")
             case "General":
                 self.type = "general"
+                self.by_number_enter.configure(state="disabled")
             case "By-election":
                 self.type = "by-election"
+                self.by_number_enter.configure(state="normal")
+                if self.by_number is None:
+                    self.by_number = 1
+                    self.by_number_enter.insert("0.0", str(self.by_number))
             case _:
                 raise ValueError("Should be unreachable")
         self.build_abbr_and_display()
+
+    def on_by_number_update(self, _):
+        if self.by_number_enter.edit_modified():
+            self.by_number_enter.edit_modified(False)
+            self.by_number_update(self.by_number_enter.get("1.0", "end-1c"))
 
     def by_number_update(self, number: str):
         self.by_number = number
@@ -425,6 +441,7 @@ class App(ctk.CTk):
         )
         self.candidates_file.grid(row=3, column=0, padx=20, pady=20)
 
+        # TODO - update this when the data filler runs
         self.output_folders = create_text_with_button_frames_for_folders_opening(
             self,
             lambda: "Output folders",
@@ -460,8 +477,7 @@ class App(ctk.CTk):
             return True
 
     def run_data_filler(self):
-        data_filler.setup()
-        data_filler.main()
+        data_filler.data_filler()
 
     def initial_to_abbr_update(self) -> None:
         self.clear_window()
