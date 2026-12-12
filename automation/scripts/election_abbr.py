@@ -1,9 +1,9 @@
-
 import os
 from pathlib import Path
 
 RO_DIRECTORY = Path(os.getcwd())
 config_file_path = RO_DIRECTORY / "config.txt"
+
 
 def get_election_abbreviation():
     # TODO - error handling here
@@ -24,7 +24,6 @@ def write_election_abbreviation(abbr: str):
         for index, line in enumerate(lines):
             if line.startswith("abbr"):
                 lines[index] = f"abbr={abbr}\n"
-
 
     with open(config_file_path, "w") as config_file:
         config_file.writelines(lines)
